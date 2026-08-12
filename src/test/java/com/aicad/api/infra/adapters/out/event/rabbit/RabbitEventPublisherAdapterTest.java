@@ -12,12 +12,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -55,5 +59,15 @@ class RabbitEventPublisherAdapterTest {
                 payloadCaptor.capture()
         );
         assertThat(payloadCaptor.getValue()).contains("CreditApplicationSubmittedEvent");
+    }
+
+    @Test
+    void logsWhenBrokerPublishFails() {
+        var event = new CreditApplicationSubmittedEvent(UUID.randomUUID(), UUID.randomUUID());
+        doThrow(new AmqpException("broker unavailable"))
+                .when(rabbitTemplate)
+                .convertAndSend(eq(RabbitEventConfig.EXCHANGE_NAME), eq("credit.domain.events"), anyString());
+
+        assertThatCode(() -> adapter.publish(event)).doesNotThrowAnyException();
     }
 }

@@ -63,12 +63,15 @@ class CreateCreditApplicationServiceTest {
 
     @Test
     void rejectsUnknownCustomer() {
-        assertThatThrownBy(() -> service.create(new CreateCreditApplicationCommand(
+        var command = new CreateCreditApplicationCommand(
                 UUID.randomUUID(),
                 new BigDecimal("10000.00"),
                 "USD",
                 12,
                 "Capital de trabajo"
-        ))).isInstanceOf(CustomerNotFoundException.class);
+        );
+
+        assertThatThrownBy(() -> service.create(command))
+                .isInstanceOf(CustomerNotFoundException.class);
     }
 }

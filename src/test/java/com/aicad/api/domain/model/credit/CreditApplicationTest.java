@@ -82,11 +82,10 @@ class CreditApplicationTest {
     @Test
     void cannotApproveFromDraft() {
         CreditApplication application = createApplication();
+        Money approvedAmount = Money.ofPositive(new BigDecimal("5000.00"), "USD");
+        InterestRate rate = InterestRate.of(new BigDecimal("0.12"));
 
-        assertThatThrownBy(() -> application.approve(
-                Money.ofPositive(new BigDecimal("5000.00"), "USD"),
-                InterestRate.of(new BigDecimal("0.12")),
-                NOW))
+        assertThatThrownBy(() -> application.approve(approvedAmount, rate, NOW))
                 .isInstanceOf(InvalidCreditApplicationStateException.class);
     }
 
@@ -104,12 +103,11 @@ class CreditApplicationTest {
 
     @Test
     void rejectsBlankPurposeOnCreate() {
-        assertThatThrownBy(() -> CreditApplication.create(
-                CustomerId.of(UUID.randomUUID()),
-                Money.ofPositive(new BigDecimal("5000.00"), "USD"),
-                Term.of(12),
-                "   ",
-                NOW))
+        var customerId = CustomerId.of(UUID.randomUUID());
+        var requestedAmount = Money.ofPositive(new BigDecimal("5000.00"), "USD");
+        var term = Term.of(12);
+
+        assertThatThrownBy(() -> CreditApplication.create(customerId, requestedAmount, term, "   ", NOW))
                 .isInstanceOf(InvalidDomainValueException.class);
     }
 

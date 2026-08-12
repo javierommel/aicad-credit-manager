@@ -9,7 +9,8 @@ docker compose -f docker-compose.sonar.yml up -d
 
 echo ""
 echo "SonarQube is starting (first boot may take 1-2 minutes)."
-echo "  UI: http://localhost:9000"
+echo "  UI: http://127.0.0.1:9000"
+echo "  Wait until UP: curl -s http://127.0.0.1:9000/api/system/status"
 echo "  Default login: admin / admin (change password on first access)"
 echo ""
 echo "If the container fails to start on Linux, run once:"

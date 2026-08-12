@@ -60,7 +60,7 @@ class KafkaEventPublisherAdapterIT {
         embeddedKafka.consumeFromAnEmbeddedTopic(consumer, "credit.domain.events");
 
         ConsumerRecords<String, String> records = KafkaTestUtils.getRecords(consumer, Duration.ofSeconds(10));
-        assertThat(records.count()).isGreaterThanOrEqualTo(1);
+        assertThat(records.count()).isPositive();
         assertThat(records.iterator().next().value()).contains("CreditApplicationSubmittedEvent");
         consumer.close();
     }

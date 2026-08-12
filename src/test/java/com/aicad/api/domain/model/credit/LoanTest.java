@@ -56,12 +56,12 @@ class LoanTest {
                 NOW
         );
 
+        Money approvedAmount = Money.ofPositive(new BigDecimal("10000.00"), "USD");
+        InterestRate rate = InterestRate.of(new BigDecimal("0.12"));
+        LocalDate firstDueDate = LocalDate.of(2026, 8, 1);
+
         assertThatThrownBy(() -> Loan.createFromApprovedApplication(
-                application,
-                Money.ofPositive(new BigDecimal("10000.00"), "USD"),
-                InterestRate.of(new BigDecimal("0.12")),
-                LocalDate.of(2026, 8, 1),
-                NOW))
+                application, approvedAmount, rate, firstDueDate, NOW))
                 .isInstanceOf(InvalidDomainValueException.class);
     }
 

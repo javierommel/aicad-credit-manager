@@ -9,7 +9,14 @@ if [[ -z "${SONAR_TOKEN:-}" ]]; then
   exit 1
 fi
 
-SONAR_HOST_URL="${SONAR_HOST_URL:-http://localhost:9000}"
+SONAR_HOST_URL="${SONAR_HOST_URL:-http://127.0.0.1:9000}"
+
+if ! curl -sf "${SONAR_HOST_URL}/api/system/status" | grep -q '"status":"UP"'; then
+  echo "Error: SonarQube is not UP at ${SONAR_HOST_URL}"
+  echo "  Check: curl ${SONAR_HOST_URL}/api/system/status"
+  echo "  Start: ./scripts/sonar-up.sh  (wait until status is UP)"
+  exit 1
+fi
 
 echo "Running tests + JaCoCo + Sonar analysis against ${SONAR_HOST_URL}..."
 ./gradlew test jacocoTestReport sonar \

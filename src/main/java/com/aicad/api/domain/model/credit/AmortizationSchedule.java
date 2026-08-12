@@ -44,22 +44,17 @@ public class AmortizationSchedule {
         List<Installment> updated = new ArrayList<>(installments.size());
 
         for (Installment installment : installments) {
-            if (remaining.isZero()) {
+            if (remaining.isZero() || installment.status() == InstallmentStatus.PAID) {
                 updated.add(installment);
-                continue;
-            }
-            if (installment.status() == InstallmentStatus.PAID) {
-                updated.add(installment);
-                continue;
-            }
-
-            Money installmentRemaining = installment.remainingAmount();
-            if (remaining.isGreaterThanOrEqual(installmentRemaining)) {
-                updated.add(installment.applyPayment(installmentRemaining));
-                remaining = remaining.subtract(installmentRemaining);
             } else {
-                updated.add(installment.applyPayment(remaining));
-                remaining = Money.zero(remaining.currency());
+                Money installmentRemaining = installment.remainingAmount();
+                if (remaining.isGreaterThanOrEqual(installmentRemaining)) {
+                    updated.add(installment.applyPayment(installmentRemaining));
+                    remaining = remaining.subtract(installmentRemaining);
+                } else {
+                    updated.add(installment.applyPayment(remaining));
+                    remaining = Money.zero(remaining.currency());
+                }
             }
         }
 

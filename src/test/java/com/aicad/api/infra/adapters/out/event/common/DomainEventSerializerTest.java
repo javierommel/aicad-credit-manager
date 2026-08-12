@@ -1,11 +1,14 @@
 package com.aicad.api.infra.adapters.out.event.common;
 
 import com.aicad.api.domain.event.CreditApplicationSubmittedEvent;
+import com.aicad.api.domain.event.PaymentRegisteredEvent;
+import com.aicad.api.domain.model.credit.value.Money;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,9 +29,10 @@ class DomainEventSerializerTest {
 
         String json = serializer.serialize(event);
 
-        assertThat(json).contains("CreditApplicationSubmittedEvent");
-        assertThat(json).contains("eventId");
-        assertThat(json).contains(applicationId.toString());
+        assertThat(json)
+                .contains("CreditApplicationSubmittedEvent")
+                .contains("eventId")
+                .contains(applicationId.toString());
     }
 
     @Test
@@ -37,5 +41,45 @@ class DomainEventSerializerTest {
         var event = new CreditApplicationSubmittedEvent(applicationId, UUID.randomUUID());
 
         assertThat(serializer.resolvePartitionKey(event)).isEqualTo(applicationId.toString());
+    }
+
+    @Test
+    void resolvesPartitionKeyFromLoanIdWhenApplicationIdIsAbsent() {
+        UUID loanId = UUID.randomUUID();
+        var event = new PaymentRegisteredEvent(
+                UUID.randomUUID(),
+                loanId,
+                Money.ofPositive(new BigDecimal("100.00"), "USD"),
+                "PAY-001"
+        );
+
+        assertThat(serializer.resolvePartitionKey(event)).isEqualTo(loanId.toString());
+    }
+
+    @Test
+    void resolvesPartitionKeyFromCustomerIdWhenHigherPriorityAccessorsAreAbsent() {
+        UUID customerId = UUID.randomUUID();
+        record CustomerOnlyEvent(UUID customerId) {
+        }
+
+        assertThat(serializer.resolvePartitionKey(new CustomerOnlyEvent(customerId)))
+                .isEqualTo(customerId.toString());
+    }
+
+    @Test
+    void resolvesPartitionKeyFromPaymentIdWhenHigherPriorityAccessorsAreAbsent() {
+        UUID paymentId = UUID.randomUUID();
+        record PaymentOnlyEvent(UUID paymentId) {
+        }
+
+        assertThat(serializer.resolvePartitionKey(new PaymentOnlyEvent(paymentId)))
+                .isEqualTo(paymentId.toString());
+    }
+
+    @Test
+    void generatesPartitionKeyWhenNoKnownAccessorExists() {
+        assertThat(serializer.resolvePartitionKey(new Object())).matches(
+                "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+        );
     }
 }

@@ -12,7 +12,6 @@ import com.aicad.api.infra.adapters.out.persistence.jpa.entity.LoanEntity;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public final class LoanJpaMapper {
 

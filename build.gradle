@@ -200,9 +200,11 @@ sonar {
     properties {
         property 'sonar.projectKey', 'aicad-credit-manager'
         property 'sonar.projectName', 'AICAD Credit Manager'
-        property 'sonar.host.url', System.getenv('SONAR_HOST_URL') ?: 'http://localhost:9000'
-        if (System.getenv('SONAR_TOKEN')) {
-            property 'sonar.token', System.getenv('SONAR_TOKEN')
+        def hostUrl = System.getenv('SONAR_HOST_URL') ?: System.getProperty('sonar.host.url') ?: 'http://127.0.0.1:9000'
+        property 'sonar.host.url', hostUrl
+        def token = System.getenv('SONAR_TOKEN') ?: System.getProperty('sonar.token')
+        if (token) {
+            property 'sonar.token', token
         }
         if (System.getenv('SONAR_ORGANIZATION')) {
             property 'sonar.organization', System.getenv('SONAR_ORGANIZATION')

@@ -1,0 +1,49 @@
+HELP.md
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### VS Code ###
+.vscode/
+.env
+.env.*
+
+### TFM — interno (no visible en revisión académica / GitHub) ###
+
+# Cursor / agentes IA
+.cursor/
+AGENTS.md
+TFM_BRIEFING_LINUX_3.3_3.4.md
+
+# Documentación de construcción y continuidad de sesión (no memoria del TFM)
+docs/thesis/
+docs/roadmap/fase2-checkpoint.md
+docs/roadmap/implementation-phases.md
+
+# Evidencias locales (capturas → Word; no van al repositorio)
+tfm-evidencias/
+
+docs/

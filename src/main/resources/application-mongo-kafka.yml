@@ -1,0 +1,31 @@
+# Perfil compuesto para demostración completa: MongoDB + Kafka
+spring:
+  config:
+    activate:
+      on-profile: mongo-kafka
+
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://credit:credit@localhost:27018/credit_manager?authSource=admin}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+credit:
+  persistence:
+    adapter: mongo
+  events:
+    publisher: kafka
+    topic: credit.domain.events

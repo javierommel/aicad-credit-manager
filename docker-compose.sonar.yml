@@ -1,0 +1,28 @@
+# SonarQube Community Edition — análisis estático local (opcional)
+# Uso: ./scripts/sonar-up.sh
+
+services:
+  sonarqube:
+    image: sonarqube:lts-community
+    container_name: credit-manager-sonarqube
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    environment:
+      # Evita fallo de arranque en entornos dev sin sysctl ajustado
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/api/system/status | grep -q UP"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+volumes:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:

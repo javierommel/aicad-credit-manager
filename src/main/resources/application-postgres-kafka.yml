@@ -1,0 +1,37 @@
+# Experimento B (después del swap): Kafka + persistencia estable (PostgreSQL)
+spring:
+  config:
+    activate:
+      on-profile: postgres-kafka
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/credit_manager
+    username: ${POSTGRES_USER:credit}
+    password: ${POSTGRES_PASSWORD:credit}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.mongodb.MongoDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
+
+credit:
+  persistence:
+    adapter: jpa
+  events:
+    publisher: kafka
+    topic: credit.domain.events

@@ -1,0 +1,35 @@
+# Experimento A (línea base) y Experimento B (línea base): PostgreSQL + RabbitMQ
+spring:
+  config:
+    activate:
+      on-profile: postgres-rabbit
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/credit_manager
+    username: ${POSTGRES_USER:credit}
+    password: ${POSTGRES_PASSWORD:credit}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5673}
+    username: ${RABBITMQ_USER:credit}
+    password: ${RABBITMQ_PASSWORD:credit}
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.mongodb.MongoDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
+
+credit:
+  persistence:
+    adapter: jpa
+  events:
+    publisher: rabbit
+    topic: credit.domain.events

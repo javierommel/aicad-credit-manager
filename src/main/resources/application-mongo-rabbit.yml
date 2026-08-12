@@ -1,0 +1,29 @@
+# Experimento A (después del swap): MongoDB + mensajería estable (RabbitMQ)
+spring:
+  config:
+    activate:
+      on-profile: mongo-rabbit
+
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://credit:credit@localhost:27018/credit_manager?authSource=admin}
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5673}
+    username: ${RABBITMQ_USER:credit}
+    password: ${RABBITMQ_PASSWORD:credit}
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+credit:
+  persistence:
+    adapter: mongo
+  events:
+    publisher: rabbit
+    topic: credit.domain.events

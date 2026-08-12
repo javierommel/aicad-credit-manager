@@ -1,0 +1,214 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.openapi.generator' version '7.5.0'
+    id 'jacoco'
+    id 'org.sonarqube' version '6.0.1.5171'
+}
+
+group = 'com.aicad'
+version = '0.1.0-SNAPSHOT'
+description = 'AICAD TFM - Credit Management System (DDD + Hexagonal Architecture)'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+import org.apache.tools.ant.filters.ReplaceTokens
+
+def buildTime = new Date().format("yyyy-MM-dd HH:mm:ss")
+
+processResources {
+    filteringCharset = 'UTF-8'
+    filesMatching(["**/application*.yml", "**/banner.txt"]) {
+        filter(ReplaceTokens, tokens: [
+                "projectVersion": project.version.toString(),
+                "buildTime"     : buildTime
+        ])
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.flywaydb:flyway-core'
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.kafka:spring-kafka'
+    implementation 'org.springframework.boot:spring-boot-starter-amqp'
+    implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
+
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+    implementation 'io.swagger.core.v3:swagger-annotations:2.2.22'
+    implementation 'org.openapitools:jackson-databind-nullable:0.2.6'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+    implementation 'jakarta.annotation:jakarta.annotation-api'
+
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+
+    runtimeOnly 'org.postgresql:postgresql:42.7.4'
+
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+    annotationProcessor 'org.projectlombok:lombok:1.18.34'
+    testCompileOnly 'org.projectlombok:lombok:1.18.34'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.34'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.springframework.kafka:spring-kafka-test'
+    testImplementation 'org.springframework.amqp:spring-rabbit-test'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:mongodb'
+    testImplementation 'org.testcontainers:rabbitmq'
+    testImplementation 'com.h2database:h2'
+}
+
+def genOut = "$buildDir/generated/openapi"
+
+openApiGenerate {
+    generatorName.set('spring')
+    inputSpec.set("$projectDir/src/main/resources/openapi/CreditManager.yaml")
+    outputDir.set(genOut)
+    apiPackage.set('com.aicad.api')
+    modelPackage.set('com.aicad.api.model')
+    invokerPackage.set('com.aicad.api.invoker')
+    generateApiDocumentation.set(false)
+    generateModelDocumentation.set(false)
+    globalProperties.set([
+            apis            : "",
+            models          : "",
+            supportingFiles : "ApiUtil.java"
+    ])
+    configOptions.set([
+            dateLibrary          : 'java8',
+            interfaceOnly        : 'true',
+            skipDefaultInterface : 'true',
+            useSpringBoot3       : 'true',
+            useTags              : 'true',
+            useBeanValidation    : 'true',
+            skipOverwrite        : 'false'
+    ])
+    typeMappings.set([
+            "date-time"       : "Instant",
+            "local-date-time" : "Instant"
+    ])
+    importMappings.set([
+            "Instant": "java.time.Instant"
+    ])
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = [
+                    'src/main/java',
+                    "build/generated/openapi/src/main/java"
+            ]
+        }
+    }
+}
+
+tasks.compileJava {
+    dependsOn tasks.openApiGenerate
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+
+    // Docker Desktop (Linux) uses ~/.docker/desktop/docker.sock instead of /var/run/docker.sock
+    def dockerSocket = ['/var/run/docker.sock', "${System.getProperty('user.home')}/.docker/desktop/docker.sock"]
+            .find { new File(it).exists() }
+    if (dockerSocket != null) {
+        environment 'TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE', dockerSocket
+        environment 'DOCKER_HOST', "unix://${dockerSocket}"
+    }
+}
+
+def coveredClasses = fileTree(
+        dir: "$buildDir/classes/java/main",
+        exclude: [
+                'com/aicad/api/model/**',
+                'com/aicad/api/invoker/**',
+                'com/aicad/api/*Api*',
+                '**/*Application.class',
+                '**/*Test.class'
+        ]
+)
+
+tasks.named('jacocoTestReport', JacocoReport).configure {
+    dependsOn tasks.test
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+    classDirectories.setFrom(coveredClasses)
+    sourceDirectories.setFrom(files(sourceSets.main.allSource.srcDirs))
+}
+
+jacocoTestCoverageVerification {
+    dependsOn tasks.test
+    classDirectories.setFrom(coveredClasses)
+    violationRules {
+        rule {
+            element = 'BUNDLE'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+        }
+        rule {
+            element = 'PACKAGE'
+            includes = ['com.aicad.api.domain.*']
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.70
+            }
+        }
+        rule {
+            element = 'PACKAGE'
+            includes = ['com.aicad.api.application.*']
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.60
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn tasks.jacocoTestCoverageVerification
+}
+
+sonar {
+    properties {
+        property 'sonar.projectKey', 'aicad-credit-manager'
+        property 'sonar.projectName', 'AICAD Credit Manager'
+        property 'sonar.host.url', System.getenv('SONAR_HOST_URL') ?: 'http://localhost:9000'
+        if (System.getenv('SONAR_TOKEN')) {
+            property 'sonar.token', System.getenv('SONAR_TOKEN')
+        }
+        if (System.getenv('SONAR_ORGANIZATION')) {
+            property 'sonar.organization', System.getenv('SONAR_ORGANIZATION')
+        }
+        property 'sonar.java.binaries', 'build/classes/java/main'
+        property 'sonar.coverage.jacoco.xmlReportPaths', 'build/reports/jacoco/test/jacocoTestReport.xml'
+        property 'sonar.exclusions', '**/com/aicad/api/model/**,**/build/generated/**'
+    }
+}

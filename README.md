@@ -48,14 +48,14 @@ Para detener infra: `./scripts/dev-down.sh`
 
 Detalle: [docs/architecture/database-schema.md](docs/architecture/database-schema.md)
 
-### Perfiles de sustitución (Experimentos A y B)
+### Perfiles de sustitución
 
-| Perfil | Persistencia | Mensajería | Cuándo |
-|--------|--------------|------------|--------|
-| `postgres-rabbit` | PostgreSQL/JPA | RabbitMQ | **Default** — línea base |
-| `mongo-rabbit` | MongoDB | RabbitMQ | Exp. A — después |
-| `postgres-kafka` | PostgreSQL/JPA | Kafka | Exp. B — después |
-| `mongo-kafka` | MongoDB | Kafka | Combo |
+| Perfil | Persistencia | Mensajería |
+|--------|--------------|------------|
+| `postgres-rabbit` | PostgreSQL/JPA | RabbitMQ (**default**) |
+| `mongo-rabbit` | MongoDB | RabbitMQ |
+| `postgres-kafka` | PostgreSQL/JPA | Kafka |
+| `mongo-kafka` | MongoDB | Kafka |
 
 ```bash
 SPRING_PROFILES_ACTIVE=mongo-rabbit ./gradlew bootRun
@@ -68,7 +68,7 @@ SPRING_PROFILES_ACTIVE=postgres-kafka ./gradlew bootRun
 |-----------|-----------|
 | [docs/README.md](docs/README.md) | Índice de documentación |
 | [docs/architecture/database-schema.md](docs/architecture/database-schema.md) | Flyway, Mongo, arranque |
-| [docs/roadmap/infrastructure-swap-experiments.md](docs/roadmap/infrastructure-swap-experiments.md) | Experimentos 2.2.5 |
+| [docs/roadmap/infrastructure-swap-experiments.md](docs/roadmap/infrastructure-swap-experiments.md) | Sustitución de adaptadores |
 | [docs/adr/](docs/adr/) | Architecture Decision Records |
 
 ## Estructura
@@ -84,10 +84,7 @@ com.aicad.api
 
 ```bash
 ./gradlew check    # tests + JaCoCo ≥ 80 %
+./scripts/sonar-scan.sh   # análisis SonarQube (requiere stack local)
 ```
 
-## Estado
-
-- [x] Sistema completo (adaptadores reales, perfiles swap, Docker)
-- [x] Tests + JaCoCo ≥ 80 %
-- [x] CI GitHub Actions
+Pipeline CI en `.github/workflows/ci.yml`.

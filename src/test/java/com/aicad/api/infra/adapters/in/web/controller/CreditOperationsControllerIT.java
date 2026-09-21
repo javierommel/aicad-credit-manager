@@ -86,6 +86,59 @@ class CreditOperationsControllerIT {
                 .andExpect(jsonPath("$.code").value("CREDIT_APPLICATION_NOT_FOUND"));
     }
 
+    @Test
+    void returnsConflictWhenApprovingDraftApplication() throws Exception {
+        UUID customerId = UUID.randomUUID();
+
+        MvcResult createResult = mockMvc.perform(post("/credit-applications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "customerId": "%s",
+                                  "requestedAmount": {"amount": 5000, "currency": "USD"},
+                                  "termMonths": 6,
+                                  "purpose": "Conflict test"
+                                }
+                                """.formatted(customerId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String applicationId = readJsonPath(createResult.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(post("/credit-applications/{id}/approve", applicationId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "approvedAmount": {"amount": 5000, "currency": "USD"},
+                                  "annualInterestRate": 0.12
+                                }
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INVALID_STATE"));
+    }
+
+    @Test
+    void returnsBadRequestForInvalidCreateRequest() throws Exception {
+        mockMvc.perform(post("/credit-applications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "customerId": "%s",
+                                  "requestedAmount": {"amount": 0, "currency": "USD"},
+                                  "termMonths": 6,
+                                  "purpose": "Invalid amount"
+                                }
+                                """.formatted(UUID.randomUUID())))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void returnsNotFoundForUnknownLoan() throws Exception {
+        mockMvc.perform(get("/loans/{id}", UUID.randomUUID()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("LOAN_NOT_FOUND"));
+    }
+
     private static String readJsonPath(String json, String path) {
         return JsonPath.read(json, path);
     }

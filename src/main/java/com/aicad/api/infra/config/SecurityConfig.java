@@ -15,6 +15,7 @@ public class SecurityConfig {
     @Bean
     @Order(1)
     @Profile({"test", "postgres-rabbit", "mongo-rabbit", "postgres-kafka", "mongo-kafka"})
+    // Perfil oauth-test usa securedFilterChain (JWT) — ver JwtSecurityIT
     SecurityFilterChain devSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)

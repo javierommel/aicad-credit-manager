@@ -3,6 +3,7 @@ package com.aicad.api.infra.adapters.out.persistence.jpa.mapper;
 import com.aicad.api.domain.model.credit.AmortizationSchedule;
 import com.aicad.api.domain.model.credit.Installment;
 import com.aicad.api.domain.model.credit.Loan;
+import com.aicad.api.domain.model.credit.LoanSnapshot;
 import com.aicad.api.domain.model.credit.value.CustomerId;
 import com.aicad.api.domain.model.credit.value.InterestRate;
 import com.aicad.api.domain.model.credit.value.Money;
@@ -36,7 +37,7 @@ public final class LoanJpaMapper {
                 .map(LoanJpaMapper::toInstallmentDomain)
                 .toList();
 
-        return Loan.rehydrate(
+        return Loan.rehydrate(new LoanSnapshot(
                 entity.getId(),
                 entity.getApplicationId(),
                 CustomerId.of(entity.getCustomerId()),
@@ -48,7 +49,7 @@ public final class LoanJpaMapper {
                 entity.getDisbursedAt(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
-        );
+        ));
     }
 
     private static void applyScalars(LoanEntity entity, Loan domain) {

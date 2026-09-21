@@ -33,12 +33,17 @@ class PaymentTest {
 
     @Test
     void rejectsBlankReference() {
-        assertThatThrownBy(() -> Payment.register(
+        assertThatThrownBy(this::registerPaymentWithBlankReference)
+                .isInstanceOf(InvalidDomainValueException.class);
+    }
+
+    private void registerPaymentWithBlankReference() {
+        Payment.register(
                 UUID.randomUUID(),
                 Money.ofPositive(new BigDecimal("100.00"), "USD"),
                 "  ",
                 CLOCK
-        )).isInstanceOf(InvalidDomainValueException.class);
+        );
     }
 
     @Test

@@ -19,9 +19,10 @@ if ! curl -sf "${SONAR_HOST_URL}/api/system/status" | grep -q '"status":"UP"'; t
 fi
 
 echo "Running tests + JaCoCo + Sonar analysis against ${SONAR_HOST_URL}..."
+# Nota: el plugin Gradle 6.x autentica con sonar.login (token de usuario squ_...), no sonar.token.
 ./gradlew test jacocoTestReport sonar \
   -Dsonar.host.url="${SONAR_HOST_URL}" \
-  -Dsonar.token="${SONAR_TOKEN}"
+  -Dsonar.login="${SONAR_TOKEN}"
 
 echo ""
 echo "Open ${SONAR_HOST_URL}/dashboard?id=aicad-credit-manager"

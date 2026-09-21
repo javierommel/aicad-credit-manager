@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 
 @Component
-@Profile({"test", "postgres-rabbit", "mongo-rabbit", "postgres-kafka", "mongo-kafka"})
+@Profile({"test", "oauth-test", "postgres-rabbit", "mongo-rabbit", "postgres-kafka", "mongo-kafka"})
 public class MockCustomerProfileAdapter implements CustomerProfilePort {
 
     @Override

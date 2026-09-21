@@ -30,30 +30,18 @@ public class Loan extends AggregateRoot {
     private Instant disbursedAt;
     private Instant updatedAt;
 
-    private Loan(
-            UUID id,
-            UUID applicationId,
-            CustomerId customerId,
-            Money principal,
-            InterestRate annualInterestRate,
-            int termMonths,
-            LoanStatus status,
-            AmortizationSchedule schedule,
-            Instant disbursedAt,
-            Instant createdAt,
-            Instant updatedAt
-    ) {
-        this.id = id;
-        this.applicationId = applicationId;
-        this.customerId = customerId;
-        this.principal = principal;
-        this.annualInterestRate = annualInterestRate;
-        this.termMonths = termMonths;
-        this.status = status;
-        this.schedule = schedule;
-        this.disbursedAt = disbursedAt;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+    private Loan(LoanSnapshot state) {
+        this.id = state.id();
+        this.applicationId = state.applicationId();
+        this.customerId = state.customerId();
+        this.principal = state.principal();
+        this.annualInterestRate = state.annualInterestRate();
+        this.termMonths = state.termMonths();
+        this.status = state.status();
+        this.schedule = state.schedule();
+        this.disbursedAt = state.disbursedAt();
+        this.createdAt = state.createdAt();
+        this.updatedAt = state.updatedAt();
     }
 
     public static Loan createFromApprovedApplication(
@@ -76,7 +64,7 @@ public class Loan extends AggregateRoot {
         );
 
         UUID loanId = UUID.randomUUID();
-        Loan loan = new Loan(
+        Loan loan = rehydrate(new LoanSnapshot(
                 loanId,
                 application.id(),
                 application.customerId(),
@@ -88,7 +76,7 @@ public class Loan extends AggregateRoot {
                 null,
                 now,
                 now
-        );
+        ));
 
         loan.registerEvent(new LoanCreatedEvent(
                 loanId,
@@ -102,32 +90,8 @@ public class Loan extends AggregateRoot {
         return loan;
     }
 
-    public static Loan rehydrate(
-            UUID id,
-            UUID applicationId,
-            CustomerId customerId,
-            Money principal,
-            InterestRate annualInterestRate,
-            int termMonths,
-            LoanStatus status,
-            AmortizationSchedule schedule,
-            Instant disbursedAt,
-            Instant createdAt,
-            Instant updatedAt
-    ) {
-        return new Loan(
-                id,
-                applicationId,
-                customerId,
-                principal,
-                annualInterestRate,
-                termMonths,
-                status,
-                schedule,
-                disbursedAt,
-                createdAt,
-                updatedAt
-        );
+    public static Loan rehydrate(LoanSnapshot state) {
+        return new Loan(state);
     }
 
     public void disburse(Instant instant) {

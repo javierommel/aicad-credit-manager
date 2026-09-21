@@ -1,6 +1,7 @@
 package com.aicad.api.infra.adapters.out.persistence.jpa.mapper;
 
 import com.aicad.api.domain.model.credit.CreditApplication;
+import com.aicad.api.domain.model.credit.CreditApplicationSnapshot;
 import com.aicad.api.domain.model.credit.value.CustomerId;
 import com.aicad.api.domain.model.credit.value.Money;
 import com.aicad.api.domain.model.credit.value.Term;
@@ -27,7 +28,7 @@ public final class CreditApplicationJpaMapper {
     }
 
     public static CreditApplication toDomain(CreditApplicationEntity entity) {
-        return CreditApplication.rehydrate(
+        return CreditApplication.rehydrate(new CreditApplicationSnapshot(
                 entity.getId(),
                 CustomerId.of(entity.getCustomerId()),
                 Money.ofPositive(entity.getRequestedAmount(), entity.getCurrency()),
@@ -37,6 +38,6 @@ public final class CreditApplicationJpaMapper {
                 entity.getRejectionReason(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
-        );
+        ));
     }
 }

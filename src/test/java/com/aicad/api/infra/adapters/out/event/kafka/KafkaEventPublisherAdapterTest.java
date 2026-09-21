@@ -19,7 +19,6 @@ import java.util.concurrent.ExecutionException;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -53,7 +52,7 @@ class KafkaEventPublisherAdapterTest {
         var event = new CreditApplicationSubmittedEvent(applicationId, UUID.randomUUID());
         when(domainEventSerializer.resolvePartitionKey(event)).thenReturn(applicationId.toString());
         when(domainEventSerializer.serialize(event)).thenReturn("{\"event\":\"payload\"}");
-        when(kafkaTemplate.send(eq("credit.domain.events"), eq(applicationId.toString()), eq("{\"event\":\"payload\"}")))
+        when(kafkaTemplate.send("credit.domain.events", applicationId.toString(), "{\"event\":\"payload\"}"))
                 .thenReturn(CompletableFuture.completedFuture(mock(SendResult.class)));
 
         adapter.publish(event);

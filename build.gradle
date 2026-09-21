@@ -170,6 +170,11 @@ jacocoTestCoverageVerification {
                 value = 'COVEREDRATIO'
                 minimum = 0.80
             }
+            limit {
+                counter = 'BRANCH'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
         }
         rule {
             element = 'PACKAGE'
@@ -202,9 +207,12 @@ sonar {
         property 'sonar.projectName', 'AICAD Credit Manager'
         def hostUrl = System.getenv('SONAR_HOST_URL') ?: System.getProperty('sonar.host.url') ?: 'http://127.0.0.1:9000'
         property 'sonar.host.url', hostUrl
-        def token = System.getenv('SONAR_TOKEN') ?: System.getProperty('sonar.token')
+        def token = System.getenv('SONAR_TOKEN')
+                ?: System.getProperty('sonar.token')
+                ?: System.getProperty('sonar.login')
         if (token) {
-            property 'sonar.token', token
+            // Gradle SonarQube plugin 6.x usa sonar.login para tokens de usuario (squ_...)
+            property 'sonar.login', token
         }
         if (System.getenv('SONAR_ORGANIZATION')) {
             property 'sonar.organization', System.getenv('SONAR_ORGANIZATION')

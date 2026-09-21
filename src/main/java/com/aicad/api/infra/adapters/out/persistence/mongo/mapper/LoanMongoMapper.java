@@ -3,6 +3,7 @@ package com.aicad.api.infra.adapters.out.persistence.mongo.mapper;
 import com.aicad.api.domain.model.credit.AmortizationSchedule;
 import com.aicad.api.domain.model.credit.Installment;
 import com.aicad.api.domain.model.credit.Loan;
+import com.aicad.api.domain.model.credit.LoanSnapshot;
 import com.aicad.api.domain.model.credit.value.CustomerId;
 import com.aicad.api.domain.model.credit.value.InterestRate;
 import com.aicad.api.domain.model.credit.value.Money;
@@ -35,7 +36,7 @@ public final class LoanMongoMapper {
                 .map(installment -> toInstallmentDomain(installment, document.getCurrency()))
                 .toList();
 
-        return Loan.rehydrate(
+        return Loan.rehydrate(new LoanSnapshot(
                 document.getId(),
                 document.getApplicationId(),
                 CustomerId.of(document.getCustomerId()),
@@ -47,7 +48,7 @@ public final class LoanMongoMapper {
                 document.getDisbursedAt(),
                 document.getCreatedAt(),
                 document.getUpdatedAt()
-        );
+        ));
     }
 
     private static void applyScalars(LoanDocument document, Loan domain) {

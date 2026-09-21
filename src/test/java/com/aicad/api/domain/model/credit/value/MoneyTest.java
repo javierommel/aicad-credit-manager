@@ -32,14 +32,22 @@ class MoneyTest {
 
     @Test
     void rejectsInvalidCurrency() {
-        assertThatThrownBy(() -> Money.ofPositive(new BigDecimal("1.00"), "usd"))
+        assertThatThrownBy(this::createMoneyWithInvalidCurrency)
                 .isInstanceOf(InvalidDomainValueException.class);
     }
 
     @Test
     void rejectsNegativeNonNegativeAmount() {
-        assertThatThrownBy(() -> Money.ofNonNegative(new BigDecimal("-1.00"), "USD"))
+        assertThatThrownBy(this::createMoneyWithNegativeNonNegativeAmount)
                 .isInstanceOf(InvalidDomainValueException.class);
+    }
+
+    private void createMoneyWithInvalidCurrency() {
+        Money.ofPositive(new BigDecimal("1.00"), "usd");
+    }
+
+    private void createMoneyWithNegativeNonNegativeAmount() {
+        Money.ofNonNegative(new BigDecimal("-1.00"), "USD");
     }
 
     @Test

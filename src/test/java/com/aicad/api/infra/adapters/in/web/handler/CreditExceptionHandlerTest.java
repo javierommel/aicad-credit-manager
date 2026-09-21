@@ -3,6 +3,7 @@ package com.aicad.api.infra.adapters.in.web.handler;
 import com.aicad.api.application.exception.CustomerNotFoundException;
 import com.aicad.api.domain.exception.CreditApplicationNotFoundException;
 import com.aicad.api.domain.exception.InvalidCreditApplicationStateException;
+import com.aicad.api.domain.exception.DomainException;
 import com.aicad.api.domain.exception.InvalidDomainValueException;
 import com.aicad.api.domain.exception.InvalidLoanStateException;
 import com.aicad.api.domain.exception.LoanNotFoundException;
@@ -80,6 +81,17 @@ class CreditExceptionHandlerTest {
     }
 
     @Test
+    void genericDomainExceptionReturns400() {
+        ResponseEntity<ErrorResponse> response = handler.handleDomainException(
+                new DomainException("business rule violated") {
+                });
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().getCode()).isEqualTo("DOMAIN_ERROR");
+        assertThat(response.getBody().getMessage()).isEqualTo("business rule violated");
+    }
+
+    @Test
     void validationErrorReturnsFieldMessage() {
         BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(new Object(), "command");
         bindingResult.addError(new FieldError("command", "amount", "must be positive"));
@@ -90,6 +102,18 @@ class CreditExceptionHandlerTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody().getCode()).isEqualTo("VALIDATION_FAILED");
         assertThat(response.getBody().getMessage()).contains("amount");
+    }
+
+    @Test
+    void validationErrorWithoutFieldErrorsUsesFallbackMessage() {
+        BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(new Object(), "command");
+        MethodArgumentNotValidException exception = new MethodArgumentNotValidException(null, bindingResult);
+
+        ResponseEntity<ErrorResponse> response = handler.handleValidation(exception);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().getCode()).isEqualTo("VALIDATION_FAILED");
+        assertThat(response.getBody().getMessage()).isEqualTo("Validation failed");
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.aicad.api.infra.adapters.out.persistence.mongo.mapper;
 
 import com.aicad.api.domain.model.credit.CreditApplication;
+import com.aicad.api.domain.model.credit.CreditApplicationSnapshot;
 import com.aicad.api.domain.model.credit.value.CustomerId;
 import com.aicad.api.domain.model.credit.value.Money;
 import com.aicad.api.domain.model.credit.value.Term;
@@ -27,7 +28,7 @@ public final class CreditApplicationMongoMapper {
     }
 
     public static CreditApplication toDomain(CreditApplicationDocument document) {
-        return CreditApplication.rehydrate(
+        return CreditApplication.rehydrate(new CreditApplicationSnapshot(
                 document.getId(),
                 CustomerId.of(document.getCustomerId()),
                 Money.ofPositive(document.getRequestedAmount(), document.getCurrency()),
@@ -37,6 +38,6 @@ public final class CreditApplicationMongoMapper {
                 document.getRejectionReason(),
                 document.getCreatedAt(),
                 document.getUpdatedAt()
-        );
+        ));
     }
 }

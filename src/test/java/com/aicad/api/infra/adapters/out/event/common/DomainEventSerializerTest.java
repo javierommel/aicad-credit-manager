@@ -77,6 +77,16 @@ class DomainEventSerializerTest {
     }
 
     @Test
+    void skipsNullAccessorValuesBeforeTryingNextAccessor() {
+        UUID loanId = UUID.randomUUID();
+        record NullApplicationIdEvent(UUID applicationId, UUID loanId) {
+        }
+
+        assertThat(serializer.resolvePartitionKey(new NullApplicationIdEvent(null, loanId)))
+                .isEqualTo(loanId.toString());
+    }
+
+    @Test
     void generatesPartitionKeyWhenNoKnownAccessorExists() {
         assertThat(serializer.resolvePartitionKey(new Object())).matches(
                 "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"

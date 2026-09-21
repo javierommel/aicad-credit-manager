@@ -7,10 +7,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
- * Stub de eventos solo para el perfil {@code test}. No usar en runtime del TFM.
+ * Stub de eventos para perfiles de test ({@code test}, {@code oauth-test}). No usar en runtime del TFM.
  */
 @Component
-@Profile("test")
+@Profile({"test", "oauth-test"})
 @ConditionalOnProperty(name = "credit.events.publisher", havingValue = "in-memory")
 @Slf4j
 public class TestInMemoryEventPublisherAdapter implements EventPublisherPort {

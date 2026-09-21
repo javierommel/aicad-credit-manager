@@ -28,26 +28,16 @@ public class CreditApplication extends AggregateRoot {
     private String rejectionReason;
     private Instant updatedAt;
 
-    private CreditApplication(
-            UUID id,
-            CustomerId customerId,
-            Money requestedAmount,
-            Term term,
-            String purpose,
-            CreditApplicationStatus status,
-            String rejectionReason,
-            Instant createdAt,
-            Instant updatedAt
-    ) {
-        this.id = id;
-        this.customerId = customerId;
-        this.requestedAmount = requestedAmount;
-        this.term = term;
-        this.purpose = purpose;
-        this.status = status;
-        this.rejectionReason = rejectionReason;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+    private CreditApplication(CreditApplicationSnapshot state) {
+        this.id = state.id();
+        this.customerId = state.customerId();
+        this.requestedAmount = state.requestedAmount();
+        this.term = state.term();
+        this.purpose = state.purpose();
+        this.status = state.status();
+        this.rejectionReason = state.rejectionReason();
+        this.createdAt = state.createdAt();
+        this.updatedAt = state.updatedAt();
     }
 
     public static CreditApplication create(
@@ -59,7 +49,7 @@ public class CreditApplication extends AggregateRoot {
     ) {
         validatePurpose(purpose);
         UUID id = UUID.randomUUID();
-        return new CreditApplication(
+        return rehydrate(new CreditApplicationSnapshot(
                 id,
                 customerId,
                 requestedAmount,
@@ -69,31 +59,11 @@ public class CreditApplication extends AggregateRoot {
                 null,
                 now,
                 now
-        );
+        ));
     }
 
-    public static CreditApplication rehydrate(
-            UUID id,
-            CustomerId customerId,
-            Money requestedAmount,
-            Term term,
-            String purpose,
-            CreditApplicationStatus status,
-            String rejectionReason,
-            Instant createdAt,
-            Instant updatedAt
-    ) {
-        return new CreditApplication(
-                id,
-                customerId,
-                requestedAmount,
-                term,
-                purpose,
-                status,
-                rejectionReason,
-                createdAt,
-                updatedAt
-        );
+    public static CreditApplication rehydrate(CreditApplicationSnapshot state) {
+        return new CreditApplication(state);
     }
 
     public void submit(Instant now) {
